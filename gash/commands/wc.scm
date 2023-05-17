@@ -3,6 +3,7 @@
 ;;; Copyright © 2016 Efraim Flashner <efraim@flashner.co.il>
 ;;; Copyright © 2017 Ricardo Wurmus <rekado@elephly.net>
 ;;; Copyright © 2018 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
+;;; Copyright © 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -26,9 +27,9 @@
 ;;; Code:
 
 (define-module (gash commands wc)
+  #:use-module (gash-utils printf)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-11)
-  #:use-module (ice-9 format)
   #:use-module (ice-9 match)
   #:use-module (gash shell-utils)
   #:export (wc))
@@ -51,25 +52,25 @@
   (let-values (((lines words chars)
                 (if (string-null? file) (lines+words+chars (current-input-port))
                     (call-with-input-file file lines+words+chars))))
-    (format #t "~7@a ~7@a ~7@a ~a~%" lines words chars file)))
+    (printf "%7d %7d %7d %s\n" lines words chars file)))
 
 (define (wc-l-print file)
   (let-values (((lines words chars)
                 (if (string-null? file) (lines+words+chars (current-input-port))
                     (call-with-input-file file lines+words+chars))))
-    (format #t "~a ~a~%" lines file)))
+    (printf "%d %s\n" lines file)))
 
 (define (wc-c-print file)
   (let-values (((lines words chars)
                 (if (string-null? file) (lines+words+chars (current-input-port))
                     (call-with-input-file file lines+words+chars))))
-    (format #t "~a ~a~%" chars file)))
+    (printf "%d %s\n" chars file)))
 
 (define (wc-w-print file)
   (let-values (((lines words chars)
                 (if (string-null? file) (lines+words+chars (current-input-port))
                     (call-with-input-file file lines+words+chars))))
-    (format #t "~7@a ~a~%" words file)))
+    (printf "%7d %s\n" words file)))
 
 (define (wc- . files)
   (if (null? files) (wc-print "")
