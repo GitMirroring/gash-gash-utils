@@ -35,7 +35,7 @@
        (error "Invalid format argument type (expecting string)" s))
      (values s seed))
    (lambda (n seed)
-     (unless (number? (pk n))
+     (unless (number? n)
        (error "Invalid format argument type (expecting number)" n))
      (values n seed))
    (lambda (c seed)
