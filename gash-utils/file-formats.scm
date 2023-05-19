@@ -24,7 +24,6 @@
   #:use-module (srfi srfi-9)
   #:use-module (srfi srfi-11)
   #:use-module (srfi srfi-26)
-  #:use-module ((system foreign) #:select (sizeof unsigned-long))
   #:export (<conversion-adapter>
             make-conversion-adapter
             conversion-adapter?
@@ -38,6 +37,13 @@
 ;;;
 ;;; Code:
 
+(cond-expand
+ (guile
+  (use-modules ((system foreign) #:select (sizeof unsigned-long)))
+  (define *unsigned-modulus* (expt 256 (sizeof unsigned-long))))
+ (mes
+  (define *unsigned-modulus* (expt 256 4))))
+
 (define-record-type <conversion>
   (%make-conversion type proc)
   conversion?
@@ -50,8 +56,6 @@
   (to-string conversion-to-string)
   (to-number conversion-to-number)
   (to-character conversion-to-character))
-
-(define *unsigned-modulus* (expt 256 (sizeof unsigned-long)))
 
 (define (flags-set? flag flags)
   "Check if @var{flag} is in @var{flags}."
