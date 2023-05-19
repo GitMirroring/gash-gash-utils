@@ -38,7 +38,7 @@
      (values c seed))))
 
 (define (sprintf format-string . args)
-  (let ((format (parse-file-format format-string #:escaped? #f)))
+  (let ((format (parse-file-format format-string)))
     (receive (result seed)
         (apply fold-file-format
                scheme-conversion-adapter

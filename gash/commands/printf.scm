@@ -43,7 +43,7 @@
          (values (string-ref c 0) seed)))))
 
 (define (printf format-string . args)
-  (let ((format (parse-file-format format-string)))
+  (let ((format (parse-escaped-file-format format-string)))
     (receive (result seed)
         (apply fold-file-format printf-conversion-adapter #t format args)
       (display result)

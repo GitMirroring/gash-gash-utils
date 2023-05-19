@@ -936,7 +936,7 @@ of expressions that will be evaluated lazily (only if needed).  This
 procedure returns two values: @code{uninitialized-scalar} and the
 updated environment."
   (let* ((format-string env (eval-awke/string format-expr env))
-         (format (parse-file-format format-string #:escaped? #f))
+         (format (parse-file-format format-string))
          (result env (apply fold-file-format awk-conversion-adapter
                             env format args)))
     (display result (env-out env))
@@ -1105,7 +1105,7 @@ the updated environment."
                   (values len env))))
     (sprintf . ,(lambda (env fmt . exprs)
                   (let* ((fmt env (eval-awke/string fmt env))
-                         (format (parse-file-format fmt #:escaped? #f)))
+                         (format (parse-file-format fmt)))
                     (apply fold-file-format awk-conversion-adapter
                            env format exprs))))
     (sub . ,(lambda* (env ere repl #:optional (in '($ 0)))

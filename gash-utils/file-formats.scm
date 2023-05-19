@@ -1,5 +1,5 @@
 ;;; Gash-Utils
-;;; Copyright © 2020, 2022 Timothy Sample <samplet@ngyro.com>
+;;; Copyright © 2020, 2022, 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -28,6 +28,7 @@
             make-conversion-adapter
             conversion-adapter?
             parse-file-format
+            parse-escaped-file-format
             fold-file-format))
 
 ;;; Commentary:
@@ -203,9 +204,7 @@ long, with the padding style determined by @var{flags}."
          (values (make-conversion specifier flags width precision)
                  (- k start))))))
 
-(define* (parse-file-format s #:optional (start 0) (end (string-length s))
-                            #:key (escaped? #t))
-  (define stop-chars (if escaped? (char-set #\\ #\%) #\%))
+(define (%parse-file-format s start end stop-chars)
   (let loop ((k start) (acc '()))
     (match (string-index s stop-chars k end)
       (#f (reverse (if (< k end)
@@ -217,6 +216,16 @@ long, with the padding style determined by @var{flags}."
                     (loop (+ j length 1) (cons part acc))))
              (#\\ (receive (part length) (parse-escape s (1+ j) end)
                     (loop (+ j length 1) (cons part acc))))))))))
+
+(define parse-file-format
+  (let ((stop-chars #\%))
+    (lambda* (s #:optional (start 0) (end (string-length s)))
+      (%parse-file-format s start end stop-chars))))
+
+(define parse-escaped-file-format
+  (let ((stop-chars (char-set #\\ #\%)))
+    (lambda* (s #:optional (start 0) (end (string-length s)))
+      (%parse-file-format s start end stop-chars))))
 
 (define (fold-file-format adapter seed parts . args)
   (match-let ((($ <conversion-adapter>
