@@ -6,7 +6,7 @@
 ;;; Copyright © 2017 Ricardo Wurmus <rekado@elephly.net>
 ;;; Copyright © 2015, 2018 Mark H Weaver <mhw@netris.org>
 ;;; Copyright © 2018 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
-;;; Copyright © 2021 Timothy Sample <samplet@ngyro.com>
+;;; Copyright © 2021, 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -30,11 +30,11 @@
 ;;; Code:
 
 (define-module (gash shell-utils)
+  #:use-module (gash-utils printf)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9 gnu)
   #:use-module (srfi srfi-26)
   #:use-module (ice-9 ftw)
-  #:use-module (ice-9 format)
   #:use-module (ice-9 match)
   #:use-module (ice-9 regex)
   #:use-module (ice-9 rdelim)
@@ -552,11 +552,11 @@ TERMINAL-WIDTH.  Use COLUMN-GAP spaces between two subsequent columns."
     (display-rwx (logand mode #o7) (logand sticky 1))
     (display " ")
     (let ((ent (catch #t (compose passwd:name (cut getpwuid uid)) (const uid))))
-      (format #t "~8a" ent))
+      (printf "%8s" ent))
     (display " ")
     (let ((ent (catch #t (compose group:name (cut getgrgid gid)) (const gid))))
-      (format #t "~8a" ent))
-    (format #t "~8d" size)
+      (printf "%8s" ent))
+    (printf "%8d" size)
     (display " ")
     (display date)
     (display " ")
