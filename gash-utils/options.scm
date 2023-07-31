@@ -1,5 +1,5 @@
 ;;; Gash-Utils
-;;; Copyright © 2020 Timothy Sample <samplet@ngyro.com>
+;;; Copyright © 2020, 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -172,3 +172,11 @@ it is the value @code{'()}."
                            args)
                       grammar*)))
   (define parse-options %parse-options))
+
+(cond-expand
+ (mes
+  ;; Mes is still a little wonky when it comes to multiple values.
+  (define (parse-options . args)
+    (call-with-values (lambda () (apply %parse-options args))
+      (lambda (result) result))))
+ (else))
