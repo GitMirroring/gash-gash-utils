@@ -502,7 +502,7 @@ TERMINAL-WIDTH.  Use COLUMN-GAP spaces between two subsequent columns."
                               (cut * <> items-per-column)
                               1+
                               0)))
-    (unless (>= (first indexes) items-per-column)
+    (unless (>= (car indexes) items-per-column)
       (for-each (lambda (index)
                   (let ((item (if (< index len)
                                   (vector-ref items index)
