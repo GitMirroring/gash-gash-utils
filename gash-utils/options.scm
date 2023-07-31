@@ -119,18 +119,20 @@ it is the value @code{'()}."
 
 (define (%parse-options args grammar)
   "Parse @var{args} according to the options grammar @var{grammar}."
-  (match-let (((program . args) args)
-              (($ <options-grammar> options default) grammar))
-    (args-fold args options
-               (lambda (opt name arg result)
-                 (format (current-error-port)
-                         "~a: no such option: -~a~%"
-                         program (if (string? name)
-                                     (string-append "-" name)
-                                     name))
-                 (exit 2))
-               default
-               '())))
+  (let ((options (options-grammar-options grammar))
+        (default (options-grammar-default grammar)))
+    (match args
+      ((program . args)
+       (args-fold args options
+                  (lambda (opt name arg result)
+                    (format (current-error-port)
+                            "~a: no such option: -~a~%"
+                            program (if (string? name)
+                                        (string-append "-" name)
+                                        name))
+                    (exit 2))
+                  default
+                  '())))))
 
 
 ;;; This next section is just routing around a bug in older versions
