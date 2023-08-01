@@ -98,6 +98,16 @@
 
 ;;; This code is taken from (guix build utils)
 
+(cond-expand
+ (mes
+  (define (copy-file source dest)
+    (call-with-input-file source
+      (lambda (in)
+        (call-with-output-file dest
+          (lambda (out)
+            (dump-port in out)))))))
+ (else))
+
 
 ;;;
 ;;; Directories.
