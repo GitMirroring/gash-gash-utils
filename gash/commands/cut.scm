@@ -28,7 +28,7 @@
   #:use-module (srfi srfi-26)
   #:use-module (gash commands config)
   #:use-module (gash shell-utils)
-  #:export (cut))
+  #:export (cut-command))
 
 (define (cut-fields inport outport delimiter fields)
   (let ((dstring (make-string 1 delimiter)))
@@ -68,7 +68,7 @@
           (newline outport)
           (loop (read-line inport)))))))
 
-(define (cut . args)
+(define (cut-command . args)
   (let* ((option-spec
 	  '((bytes (single-char #\b) (value #t))
             (characters (single-char #\c) (value #t))
@@ -129,4 +129,4 @@ Options:
                                   (cut-fields inport outport delimiter fields))))))
               files))))))
 
-(define main cut)
+(define main cut-command)
