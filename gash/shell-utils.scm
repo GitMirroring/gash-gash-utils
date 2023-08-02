@@ -442,9 +442,9 @@ transferred and the continuation of the transfer as a thunk."
   (match files
     ((source (and (? directory-exists?) dir))
      (link-file* source (string-append dir "/" (basename source))
-                 #:force? force #:verbose? verbose?))
+                 #:force? force? #:verbose? verbose?))
     ((source dest)
-     (link-file* source dest #:force? force #:verbose? verbose?))
+     (link-file* source dest #:force? force? #:verbose? verbose?))
     ((sources ... dir)
      (unless (directory-exists? dir)
        (error (format #f "cp: target `~a' is not a directory\n" dir)))
@@ -474,9 +474,9 @@ transferred and the continuation of the transfer as a thunk."
   (match files
     ((source (and (? directory-exists?) dir))
      (symlink-file* source (string-append dir "/" (basename source))
-                 #:force? force #:verbose? verbose?))
+                    #:force? force? #:verbose? verbose?))
     ((source dest)
-     (symlink-file* source dest #:force? force #:verbose? verbose?))
+     (symlink-file* source dest #:force? force? #:verbose? verbose?))
     ((sources ... dir)
      (unless (directory-exists? dir)
        (error (format #f "cp: target `~a' is not a directory\n" dir)))
