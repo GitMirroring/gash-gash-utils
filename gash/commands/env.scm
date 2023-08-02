@@ -42,13 +42,6 @@ Usage: env [OPTION]... [NAME=VALUE]... [UTILITY [ARGUMENT...]]
      (message ("help" #\h) ,*help-message*)
      (message ("version" #\V) ,*version-message*))))
 
-(define *option-strings*
-  (map (match-lambda
-         ((? char? chr) (string #\- chr))
-         (str (string-append "--" str)))
-       (append-map option-names
-                   (options-grammar-options *options-grammar*))))
-
 ;; It would be nice if the regular 'parse-options' had something like
 ;; 'stop-at-first-non-option' from 'getopt-long'.  This is a hack to get
 ;; that behavior.  It mishandles '--', but so does GNU env.
@@ -92,7 +85,6 @@ Usage: env [OPTION]... [NAME=VALUE]... [UTILITY [ARGUMENT...]]
          (initial-environ (if ignore-environment? '() (environ))))
     (receive (bindings command)
         (span binding? (or (assoc-ref options '()) '()))
-      (pk command)
       (let ((result-environ (fold update-environ initial-environ bindings)))
         (cond
          ((null? command)
