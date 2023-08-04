@@ -1369,7 +1369,7 @@ Usage: awk [OPTION]... PROGRAM [ARGUMENT]...
 ")
 
 (define *version-message*
-  (format #f "awk (~a) ~a~%" %package-name %version))
+  (format #f "awk (~a) ~a~%" %package-name %package-version))
 
 (define *options-grammar*
   (make-options-grammar

@@ -40,7 +40,7 @@ Options:
 ")
 
 (define *version-message*
-  (format #f "cp (~a) ~a~%" %package-name %version))
+  (format #f "cp (~a) ~a~%" %package-name %package-version))
 
 (define *options-grammar*
   (make-options-grammar

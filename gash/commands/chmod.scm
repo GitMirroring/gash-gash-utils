@@ -54,7 +54,7 @@
                                                 writable?
                                                 executable?
                                                 xecutable?) 1 2)))))
-    (cond (version? (format #t "chmod (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "chmod (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: chmod [OPTION]... {MODE | --reference=REF_FILE} FILE...

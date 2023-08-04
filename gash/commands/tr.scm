@@ -141,7 +141,7 @@
          (version? (option-ref options 'version #f))
          (usage? (and (not help?) (or (< (length files) 1)
                                       (> (length files) 2)))))
-    (cond (version? (format #t "tr (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "tr (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: tr [OPTION]... SET1 [SET2]

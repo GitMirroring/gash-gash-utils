@@ -52,7 +52,7 @@ Options:
 ")
 
 (define *version-message*
-  (format #f "ls (~a) ~a~%" %package-name %version))
+  (format #f "ls (~a) ~a~%" %package-name %package-version))
 
 (define *options-grammar*
   (make-options-grammar

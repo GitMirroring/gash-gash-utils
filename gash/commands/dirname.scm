@@ -36,7 +36,7 @@
          (files (option-ref options '() '()))
          (zero? (option-ref options 'zero #f))
          (usage? (and (not help?) (null? files))))
-    (cond (version? (format #t "dirname (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "dirname (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: dirname [OPTION] NAME...

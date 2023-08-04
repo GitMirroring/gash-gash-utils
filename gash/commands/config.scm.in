@@ -17,7 +17,7 @@
 ;;; along with Gash-Utils.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (gash commands config)
-  #:export (%package-name %version))
+  #:export (%package-name %package-version))
 
 ;;; Commentary:
 ;;;
@@ -29,5 +29,5 @@
 (define %package-name
   "@PACKAGE_NAME@")
 
-(define %version
+(define %package-version
   "@VERSION@")

@@ -37,7 +37,7 @@
          (version? (option-ref options 'version #f))
 	 (files (option-ref options '() '()))
          (usage? (and (not help?) (null? files))))
-    (cond (version? (format #t "rmdir (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "rmdir (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: rmdir [OPTION]... DIRECTORY...

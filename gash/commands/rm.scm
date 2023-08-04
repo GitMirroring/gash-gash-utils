@@ -45,7 +45,7 @@ Usage: rm [OPTION]... [FILE]...
 ")
 
 (define *version-message*
-  (format #f "rm (~a) ~a~%" %package-name %version))
+  (format #f "rm (~a) ~a~%" %package-name %package-version))
 
 (define *options-grammar*
   (make-options-grammar

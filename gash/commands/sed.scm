@@ -408,7 +408,7 @@
     (when (or (option-ref options 'extended #f)
               (option-ref options 'posix-extended #f))
       (extended? #t))
-    (cond (version? (format #t "sed (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "sed (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: sed [OPTION]... [SCRIPT] [FILE]...

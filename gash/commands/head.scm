@@ -65,7 +65,7 @@
 	 (files (option-ref options '() '()))
          (files (filter (negate number-opt) files))
          (usage? (and #f (not help?))))
-    (cond (version? (format #t "head (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "head (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: head [OPTION]... [FILE]...

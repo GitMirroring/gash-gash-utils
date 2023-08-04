@@ -48,7 +48,7 @@ Options:
 ")
 
 (define *version-message*
-  (format #f "uname (~a) ~a~%" %package-name %version))
+  (format #f "uname (~a) ~a~%" %package-name %package-version))
 
 (define (utsname:osname un)
   (match (utsname:sysname un)

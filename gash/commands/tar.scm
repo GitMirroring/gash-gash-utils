@@ -112,7 +112,7 @@
                    (string-append (getcwd) "/" file))))
     (when directory
       (chdir directory))
-    (cond (version? (format #t "tar (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "tar (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: tar [OPTION]... [FILE]...

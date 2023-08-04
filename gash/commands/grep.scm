@@ -104,7 +104,7 @@
          (help? (option-ref options 'help #f))
          (version? (option-ref options 'version #f))
          (files (option-ref/list options 'input-file)))
-    (cond (version? (format #t "grep (GASH) ~a\n" %version))
+    (cond (version? (format #t "grep (GASH) ~a\n" %package-version))
           (help? (display "Usage: grep [OPTION]... PATTERN [FILE]...
 
 Options:

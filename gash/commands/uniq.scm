@@ -53,7 +53,7 @@
 	 (files (option-ref options '() '()))
          (version? (option-ref options 'version #f))
          (usage? (and (not help?) (not (<= (length files) 2)))))
-    (cond (version? (format #t "uniq (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "uniq (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: uniq [OPTION]... [INPUT [OUTPUT]]

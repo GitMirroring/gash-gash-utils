@@ -219,7 +219,7 @@ Options:
 ")
 
 (define *version-message*
-  (format #f "sort (~a) ~a~%" %package-name %version))
+  (format #f "sort (~a) ~a~%" %package-name %package-version))
 
 (define *options-grammar*
   (make-options-grammar

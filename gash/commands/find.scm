@@ -47,7 +47,7 @@
       (error "find failed"))
     ;; TODO: find [OPTION]... [FILE]... [EXPRESSION]...
     ;; and options: esp: -x, -L
-    (cond (version? (format #t "find (GASH) ~a\n" %version))
+    (cond (version? (format #t "find (GASH) ~a\n" %package-version))
           (help? (display "Usage: find [OPTION]... [FILE]
 
 Options:

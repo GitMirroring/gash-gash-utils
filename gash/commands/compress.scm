@@ -46,7 +46,7 @@
 	 (usage? (and (not help?) (or (and (null? files) (isatty? (current-input-port))))))
 	 (verbose? (option-ref options 'verbose #f))
          (version? (option-ref options 'version #f)))
-    (cond (version? (format #t "compress (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "compress (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: compress [OPTION]... [FILE]...

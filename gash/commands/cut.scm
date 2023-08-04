@@ -90,7 +90,7 @@
          (usage? (and (not help?) (not (= 1 (length (filter
                                                      identity
                                                      (list bytes characters fields))))))))
-    (cond (version? (format #t "cut (GASH) ~a\n" %version) (exit 0))
+    (cond (version? (format #t "cut (GASH) ~a\n" %package-version) (exit 0))
           ((or help? usage?) (format (if usage? (current-error-port) #t)
                                      "\
 Usage: cut OPTION... [FILE]...

@@ -35,7 +35,7 @@ Usage: env [OPTION]... [NAME=VALUE]... [UTILITY [ARGUMENT...]]
 ")
 
 (define *version-message*
-  (format #f "env (~a) ~a~%" %package-name %version))
+  (format #f "env (~a) ~a~%" %package-name %package-version))
 
 (define *options-grammar*
   (make-options-grammar

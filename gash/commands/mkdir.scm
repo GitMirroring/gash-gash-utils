@@ -39,7 +39,7 @@ Options:
 ")
 
 (define *version-message*
-  (format #f "mkdir (~a) ~a~%" %package-name %version))
+  (format #f "mkdir (~a) ~a~%" %package-name %package-version))
 
 (define *options-grammar*
   (make-options-grammar
