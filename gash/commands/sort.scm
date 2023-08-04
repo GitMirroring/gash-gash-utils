@@ -1,5 +1,5 @@
 ;;; Gash-Utils
-;;; Copyright © 2018, 2021 Timothy Sample <samplet@ngyro.com>
+;;; Copyright © 2018, 2021, 2023 Timothy Sample <samplet@ngyro.com>
 ;;; Copyright © 2019 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
 ;;;
 ;;; This file is part of Gash-Utils.
@@ -26,6 +26,7 @@
   #:use-module (srfi srfi-2)
   #:use-module (srfi srfi-9)
   #:use-module (srfi srfi-11)
+  #:use-module (srfi srfi-14)
   #:use-module (srfi srfi-26)
 
   #:use-module (gash commands config)
@@ -36,6 +37,22 @@
 ;;; Commentary:
 
 ;;; Code:
+
+(cond-expand
+ (mes
+  (define string-locale<? string<)
+  (define string-locale>? string>)
+  (define (string-locale-ci=? str1 str2)
+    (string=? (string-upcase str1)
+              (string-upcase str2)))
+  (define (string-locale-ci<? str1 str2)
+    (string-locale<? (string-upcase str1)
+                     (string-upcase str2)))
+  (define (string-locale-ci>? str1 str2)
+    (string-locale>? (string-upcase str1)
+                     (string-upcase str2)))
+  (define delete-duplicates! delete-duplicates))
+ (else))
 
 (define (char-pred->pred char-pred)
   "Convert @var{char-pred} into a predicate.  If @var{char-pred} is a
@@ -88,18 +105,21 @@ fields of @var{str} delimited according to @var{fields}.  If @var{end?}
 is true, use the end of a field as the default character offset.  The
 value of @var{fields} should be a list of pairs of indexes into
 @var{str} that indicate the start and end of each field."
-  (match key-index
-    (#f (if end? (string-length str) 0))
-    (($ <sort-key-index> field character ignore-blanks?)
-     (match (and (< field (length fields)) (list-ref fields field))
-       (#f (string-length str))
-       ((start . end)
-        (if (and end? (not character))
-            end
-            (+ (or character 0)
-               (if ignore-blanks?
-                   (or (string-index str char-set:non-blank start end) end)
-                   start))))))))
+  (if key-index
+      (let ((field (sort-key-index-field key-index))
+            (character (sort-key-index-character key-index))
+            (ignore-blanks? (sort-key-index-ignore-blanks? key-index)))
+        (match (and (< field (length fields)) (list-ref fields field))
+          (#f (string-length str))
+          ((start . end)
+           (if (and end? (not character))
+               end
+               (+ (or character 0)
+                  (if ignore-blanks?
+                      (or (string-index str char-set:non-blank start end)
+                          end)
+                      start))))))
+      (if end? (string-length str) 0)))
 
 (define (make-key-extractor fields start-key-index end-key-index)
   "Return a procedure that, given a string, returns the substring from
@@ -126,9 +146,14 @@ context of @var{fields})."
 (define %default-sort-key
   (make-sort-key #f #f #f #f #f #f #f))
 
-(define (locale-string->inexact* str)
-  (let-values (((n len) (locale-string->inexact str)))
-    n))
+(cond-expand
+ (mes
+  (define (locale-string->inexact* str)
+    (string->number (string-trim str))))
+ (else
+  (define (locale-string->inexact* str)
+    (let-values (((n len) (locale-string->inexact str)))
+      n))))
 
 (define string-filter-dictionary
   (let ((char-set:dictionary (char-set-union char-set:blank
@@ -145,28 +170,32 @@ takes two strings and determines if the first is less than the second;
 the second takes two strings and determines if they are equal.  For both
 procedures, @var{fields1} will be used as the fields of the first
 string, and @var{fields2} will be used as the fields of the second."
-  (match sort-key
-    (($ <sort-key> start end dictionary-order? ignore-case?
-                   ignore-nonprinting? numeric-sort? reverse?)
-     (let ((kex1 (make-key-extractor fields1 start end))
-           (kex2 (make-key-extractor fields2 start end))
-           (filter (cond
-                    (numeric-sort? locale-string->inexact*)
-                    (dictionary-order? string-filter-dictionary)
-                    (ignore-nonprinting? string-filter-nonprinting)
-                    (else identity)))
-           (klt (if numeric-sort?
-                    (if reverse? > <)
-                    (if reverse?
-                        (if ignore-case? string-locale-ci>? string-locale>?)
-                        (if ignore-case? string-locale-ci<? string-locale<?))))
-           (keq (if numeric-sort?
-                    =
-                    (if ignore-case? string-locale-ci=? string=?))))
-       (values (lambda (s1 s2)
-                 (klt (filter (kex1 s1)) (filter (kex2 s2))))
-               (lambda (s1 s2)
-                 (keq (filter (kex1 s1)) (filter (kex2 s2)))))))))
+  (define start (sort-key-start sort-key))
+  (define end (sort-key-end sort-key))
+  (define dictionary-order? (sort-key-dictionary-order? sort-key))
+  (define ignore-case? (sort-key-ignore-case? sort-key))
+  (define ignore-nonprinting? (sort-key-ignore-nonprinting? sort-key))
+  (define numeric-sort? (sort-key-numeric-sort? sort-key))
+  (define reverse? (sort-key-reverse? sort-key))
+  (let ((kex1 (make-key-extractor fields1 start end))
+        (kex2 (make-key-extractor fields2 start end))
+        (filter (cond
+                 (numeric-sort? locale-string->inexact*)
+                 (dictionary-order? string-filter-dictionary)
+                 (ignore-nonprinting? string-filter-nonprinting)
+                 (else identity)))
+        (klt (if numeric-sort?
+                 (if reverse? > <)
+                 (if reverse?
+                     (if ignore-case? string-locale-ci>? string-locale>?)
+                     (if ignore-case? string-locale-ci<? string-locale<?))))
+        (keq (if numeric-sort?
+                 =
+                 (if ignore-case? string-locale-ci=? string=?))))
+    (values (lambda (s1 s2)
+              (klt (filter (kex1 s1)) (filter (kex2 s2))))
+            (lambda (s1 s2)
+              (keq (filter (kex1 s1)) (filter (kex2 s2)))))))
 
 (define guile-sort (@ (guile) sort))
 
