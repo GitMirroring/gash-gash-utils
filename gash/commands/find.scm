@@ -55,7 +55,7 @@ Options:
   --version  display version information and exit
 "))
           (else
-           (let* ((files (find-files file #:directories? #t #:fail-on-error? #t)))
+           (let* ((files (find-files file (const #t) #:directories? #t #:fail-on-error? #t)))
              (for-each stdout files))))))
 
 (define main find)
