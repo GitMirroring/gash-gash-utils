@@ -3,7 +3,7 @@
 ;;; Copyright © 2016 Efraim Flashner <efraim@flashner.co.il>
 ;;; Copyright © 2017 Ricardo Wurmus <rekado@elephly.net>
 ;;; Copyright © 2018 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
-;;; Copyright © 2020 Timothy Sample <samplet@ngyro.com>
+;;; Copyright © 2020, 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -76,14 +76,13 @@ Usage: rm [OPTION]... [FILE]...
                     (delete-file file))
                 status)
               (lambda args
-                (let ((errno (system-error-errno args)))
-                  (if (eq? communication 'none)
-                      status
-                      (begin
-                        (format (current-error-port)
-                                "rm: cannot remove ~s: ~a~%"
-                                file (strerror errno))
-                        EXIT_FAILURE))))))
+                (if (eq? communication 'none)
+                    status
+                    (let ((errno (system-error-errno args)))
+                      (format (current-error-port)
+                              "rm: cannot remove ~s: ~a~%"
+                              file (strerror errno))
+                      EXIT_FAILURE)))))
           EXIT_SUCCESS
           files)))
 
