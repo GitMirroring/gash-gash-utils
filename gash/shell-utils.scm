@@ -100,6 +100,7 @@
 
 (cond-expand
  (mes
+  (define string<? string<)
   (define (copy-file source dest)
     (call-with-input-file source
       (lambda (in)
