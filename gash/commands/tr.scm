@@ -1,6 +1,6 @@
 ;;; Gash-Utils
 ;;; Copyright © 2018 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
-;;; Copyright © 2020 Timothy Sample <samplet@ngyro.com>
+;;; Copyright © 2020, 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -22,7 +22,7 @@
 ;;; Code:
 
 (define-module (gash commands tr)
-  #:use-module (ice-9 getopt-long)
+  #:use-module (gash-utils options)
   #:use-module (ice-9 match)
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 receive)
@@ -127,23 +127,7 @@
                      (loop2 (1+ index) (cons chr acc))))))))
       (chr (loop (1+ index) (cons chr acc))))))
 
-(define (tr . args)
-  (let* ((option-spec
-	  '((delete (single-char #\d))
-            (squeeze-repeats (single-char #\s))
-            (help (single-char #\h))
-            (version (single-char #\V))))
-	 (options (getopt-long args option-spec))
-         (delete? (option-ref options 'delete #f))
-         (squeeze? (option-ref options 'squeeze-repeats #f))
-         (files (option-ref options '() '()))
-	 (help? (option-ref options 'help #f))
-         (version? (option-ref options 'version #f))
-         (usage? (and (not help?) (or (< (length files) 1)
-                                      (> (length files) 2)))))
-    (cond (version? (format #t "tr (GASH) ~a\n" %package-version) (exit 0))
-          ((or help? usage?) (format (if usage? (current-error-port) #t)
-                                     "\
+(define *help-message* "\
 Usage: tr [OPTION]... SET1 [SET2]
 
 Options:
@@ -152,29 +136,51 @@ Options:
   -h, --help             display this help and exit
   -V, --version          display version information and exit
 ")
-           (exit (if usage? 2 0)))
-          (delete?
-           (when (and (not squeeze?) (pair? (cdr files)))
-             (error "TR: With -d but not -s, SET2 must be omitted"))
-           (let* ((s (read-char-array (car files)))
-                  (squeeze (if (and squeeze? (pair? (cdr files)))
-                               (read-char-array (cadr files))
-                               #f)))
-             (gfor-each write-char
-                        (delete-chars read-char s squeeze))
-             (exit 0)))
-          ((pair? (cdr files))
-           (let* ((s1 (read-char-array (car files)))
-                  (s2 (read-char-array (cadr files))))
-             (gfor-each write-char
-                        (translate-chars read-char s1 s2
-                                         #:squeeze? squeeze?))
-             (exit 0)))
-          (squeeze?
-           (let ((s (read-char-array (car files))))
-             (gfor-each write-char
-                        (gsqueeze (cut string-index s <>) read-char char=?))))
-          (else
-           (error "TR: With only one SET, -d or -s must be specified")))))
+
+(define *version-message*
+  (format #f "mv (~a) ~a~%" %package-name %package-version))
+
+(define *options-grammar*
+  (make-options-grammar
+   `((flag delete #\d)
+     (flag squeeze-repeats #\s)
+     (message ("help" #\h) ,*help-message*)
+     (message ("version" #\V) ,*version-message*))
+   #:default 'sets))
+
+(define (tr . args)
+  (let* ((option-spec
+	  '((delete (single-char #\d))
+            (squeeze-repeats (single-char #\s))
+            (help (single-char #\h))
+            (version (single-char #\V))))
+         (options (parse-options args *options-grammar*))
+         (delete? (assq-ref options 'delete))
+         (squeeze? (assq-ref options 'squeeze-repeats))
+         (sets (assq-ref options 'sets)))
+    (cond
+     (delete?
+      (when (and (not squeeze?) (pair? (cdr sets)))
+        (error "TR: With -d but not -s, SET2 must be omitted"))
+      (let* ((s (read-char-array (car sets)))
+             (squeeze (if (and squeeze? (pair? (cdr sets)))
+                          (read-char-array (cadr sets))
+                          #f)))
+        (gfor-each write-char
+                   (delete-chars read-char s squeeze))
+        (exit 0)))
+     ((pair? (cdr sets))
+      (let* ((s1 (read-char-array (car sets)))
+             (s2 (read-char-array (cadr sets))))
+        (gfor-each write-char
+                   (translate-chars read-char s1 s2
+                                    #:squeeze? squeeze?))
+        (exit 0)))
+     (squeeze?
+      (let ((s (read-char-array (car sets))))
+        (gfor-each write-char
+                   (gsqueeze (cut string-index s <>) read-char char=?))))
+     (else
+      (error "TR: With only one SET, -d or -s must be specified")))))
 
 (define main tr)
