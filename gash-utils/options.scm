@@ -64,8 +64,10 @@ description."
      (option (concatenate alias-lists) #f #f
              (lambda (opt name arg result)
                (let loop ((alias-lists alias-lists) (values values))
-                 (match-let (((aliases . next-alias-lists) alias-lists)
-                             ((value . next-values) values))
+                 (let ((aliases (car alias-lists))
+                       (next-alias-lists (cdr alias-lists))
+                       (value (car values))
+                       (next-values (cdr values)))
                    (if (member name aliases)
                        (alist-cons key value result)
                        (loop next-alias-lists next-values)))))))
