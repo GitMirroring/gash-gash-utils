@@ -380,7 +380,7 @@ transferred and the continuation of the transfer as a thunk."
         ;; TODO: Preserve the UID and GID.
         (preserve-step
          "permission bits" source
-         (chmod dest (bit-extract (stat:mode st) 0 9))))))
+         (chmod dest (logand (stat:mode st) #x1ff))))))
 
 (define* (copy-file* source dest #:key force? preserve? verbose?)
   (when verbose?

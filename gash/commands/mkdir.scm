@@ -68,7 +68,7 @@ Options:
     (let* ((chmodifiers (parse-chmodifiers (or mode "755")))
            (mode (chmodifiers->mode chmodifiers)))
       ;; XXX: This seems like a fragile way to invert the mode.
-      (call-with-umask (bit-extract (lognot mode) 0 9)
+      (call-with-umask (logand (lognot mode) #x1ff)
         (lambda ()
           (for-each (if parents? mkdir-p (@ (guile) mkdir)) files))))))
 
