@@ -1,7 +1,7 @@
 ;;; Gash-Utils
 ;;; Copyright © 2013 Mark H Weaver <mhw@netris.org>
 ;;; Copyright © 2018 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
-;;; Copyright © 2021 Timothy Sample <samplet@ngyro.com>
+;;; Copyright © 2021, 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -30,6 +30,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9 gnu)
   #:use-module (srfi srfi-26)
+  #:use-module (ice-9 ftw)
   #:use-module (ice-9 match)
   #:use-module (ice-9 receive)
   #:use-module (rnrs bytevectors)
@@ -166,25 +167,12 @@
   (dynamic-wind
     (lambda () #f)
     (lambda () (proc port))
-    (lambda () (close port))))
-
-(define (call-with-dirstream* dirstream proc)
-  (dynamic-wind
-    (lambda () #f)
-    (lambda () (proc dirstream))
-    (lambda () (closedir dirstream))))
+    (lambda () (close-port port))))
 
 (define (files-in-directory dir)
-  (call-with-dirstream* (opendir dir)
-    (lambda (dirstream)
-      (let loop ((files '()))
-        (let ((name (readdir dirstream)))
-          (cond ((eof-object? name)
-                 (reverse files))
-                ((member name '("." ".."))
-                 (loop files))
-                (else
-                 (loop (cons (compose-path-name dir name) files)))))))))
+  (map (lambda (name) (compose-path-name dir name))
+       (scandir dir (lambda (name)
+                      (not (member name '("." "..")))))))
 
 ;; split the path into prefix and name fields for purposes of the
 ;; ustar header.  If the entire path fits in the name field (100 chars
@@ -621,5 +609,4 @@
 ;;; Local Variables:
 ;;; mode: scheme
 ;;; eval: (put 'call-with-port* 'scheme-indent-function 1)
-;;; eval: (put 'call-with-dirstream* 'scheme-indent-function 1)
 ;;; End:
