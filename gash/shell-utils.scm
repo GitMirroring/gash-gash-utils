@@ -313,6 +313,23 @@ transferred and the continuation of the transfer as a thunk."
                                            (grep* pattern #:port in #:file-name file #:matching matching #:inverted? inverted?))))
         (else (grep* pattern #:matching matching #:inverted? inverted?))))
 
+(cond-expand
+ (mes
+  (define (ensure-dir dir)
+    ;; There’s TOCTOU race here, but it should be good enough for Mes
+    ;; for now.
+    (unless (stat dir #f)
+      (mkdir dir))))
+ (guile
+  (define (ensure-dir dir)
+    (catch 'system-error
+      (lambda ()
+        (mkdir dir))
+      (lambda args
+        (if (= EEXIST (system-error-errno args))
+            *unspecified*
+            (apply throw args)))))))
+
 (define (mkdir-p dir)
   "Create directory DIR and all its ancestors."
   (define absolute?
@@ -328,14 +345,8 @@ transferred and the continuation of the transfer as a thunk."
     (match components
       ((head tail ...)
        (let ((path (string-append root "/" head)))
-         (catch 'system-error
-           (lambda ()
-             (mkdir path)
-             (loop tail path))
-           (lambda args
-             (if (= EEXIST (system-error-errno args))
-                 (loop tail path)
-                 (apply throw args))))))
+         (ensure-dir path)
+         (loop tail path)))
       (() #t))))
 
 (define (rmdir-p dir)
