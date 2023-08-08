@@ -121,6 +121,10 @@ long, with the padding style determined by @var{flags}."
                             ((flags-set? #\space flags) " ")
                             (else "")))
                          flags width precision))
+    (#\f
+     (unless (and (null? flags) (zero? width) (not precision))
+       (error "Cannot handle '%f' options"))
+     (%make-conversion 'number number->string))
     (#\s
      (%make-conversion
       'string
