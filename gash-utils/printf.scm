@@ -20,7 +20,8 @@
   #:use-module (gash-utils file-formats)
   #:use-module (ice-9 receive)
   #:export (sprintf
-            printf))
+            printf
+            fprintf))
 
 (define scheme-conversion-adapter
   (make-conversion-adapter
@@ -48,3 +49,6 @@
       result)))
 
 (define printf (compose display sprintf))
+
+(define (fprintf port format-string . args)
+  (display (apply sprintf format-string args) port))
