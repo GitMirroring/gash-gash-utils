@@ -283,7 +283,12 @@
     (prefix         . 155)))
 
 (define (ustar-footer? bv)
-  (every zero? (array->list bv)))
+  (define len (bytevector-length bv))
+  (let loop ((k 0))
+    (if (< k len)
+        (and (zero? (bytevector-u8-ref bv k))
+             (loop (+ k 1)))
+        #t)))
 
 (define (sub-bytevector bv offset size)
   (let ((sub (make-bytevector size)))
