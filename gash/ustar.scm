@@ -306,7 +306,7 @@
     (and (not (eof-object? %record))
          (not (ustar-footer? %record))
          (let* ((field-bv-alist
-                 `((dummy-checksum . ,(string->utf8 "        "))
+                 `((dummy-checksum . ,(raw-string->bytevector "        "))
                    ,@(map
                       (match-lambda ((field . size)
                                      (cons field (sub-bytevector %record (offset) (offset size)))))
@@ -426,7 +426,7 @@
              (%dev-minor (ustar-number    8 dev-minor "dev minor"))
              (%prefix    (ustar-string  155 prefix    "directory name"))
 
-             (%dummy-checksum (string->utf8 "        "))
+             (%dummy-checksum (raw-string->bytevector "        "))
 
              (%checksum
               (bytevector-append
@@ -438,7 +438,7 @@
                           %uname %gname %dev-major %dev-minor
                           %prefix)
                 "checksum")
-               (string->utf8 " "))))
+               (raw-string->bytevector " "))))
 
         (write-ustar-record port
                             (bytevector-append
