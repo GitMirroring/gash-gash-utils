@@ -29,6 +29,7 @@
 (define-module (gash ustar)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9 gnu)
+  #:use-module (srfi srfi-14)
   #:use-module (srfi srfi-26)
   #:use-module (ice-9 ftw)
   #:use-module (ice-9 match)
@@ -60,6 +61,36 @@
     (define (raw-string->bytevector raw)
       (string->bytevector raw %transcoder-none))))
 
+(cond-expand
+ (mes
+  (define (file-name-separator? char) (char=? char #\/))
+  (define %encoding-none "ascii")
+  (define (bytevector->raw-string bv)
+    (let ((str (make-string (bytevector-length bv))))
+      (let loop ((k 0))
+        (if (< k (bytevector-length bv))
+            (let ((chr (integer->char (bytevector-u8-ref bv k))))
+              (string-set! str k chr)
+              (loop (+ k 1)))
+            str))))
+  (define (raw-string->bytevector str)
+    (let ((bv (make-bytevector (string-length str))))
+      (let loop ((k 0))
+        (if (< k (string-length str))
+            (let ((b (char->integer (string-ref str k))))
+              (bytevector-u8-set! bv k b)
+              (loop (+ k 1)))
+            bv))))
+  (define (getpwuid uid) #f)
+  (define (passwd:name x) "")
+  (define (getgrgid gid) #f)
+  (define (group:name x) "")
+  (define (set-port-encoding! port encoding) *unspecified*)
+  (define with-output-to-binary-file with-output-to-file))
+ (else
+  (define (with-output-to-binary-file file thunk)
+    (with-output-to-file file thunk #:binary #t))))
+
 (define (fmt-error fmt . args)
   (error (apply format #f fmt args)))
 
@@ -86,12 +117,11 @@
     result))
 
 (define ustar-charset
-  #;
-  (char-set-union (ucs-range->char-set #x20 #x23)
-  (ucs-range->char-set #x25 #x40)
-  (ucs-range->char-set #x41 #x5B)
-  (ucs-range->char-set #x5F #x60)
-  (ucs-range->char-set #x61 #x7B))
+  ;; (char-set-union (ucs-range->char-set #x20 #x23)
+  ;; (ucs-range->char-set #x25 #x40)
+  ;; (ucs-range->char-set #x41 #x5B)
+  ;; (ucs-range->char-set #x5F #x60)
+  ;; (ucs-range->char-set #x61 #x7B))
   char-set:ascii)
 
 (define (valid-ustar-char? c)
@@ -111,13 +141,27 @@
   (bytevector-pad (ustar-string (- n 1) str name)
                   n))
 
+(cond-expand
+ (mes
+  ;; Mes only has signed, 32-bit fixnums, so we can’t easily check an
+  ;; octal number with more than 10 digits.  This will eventually be a
+  ;; problem with timestamps....
+  (define (small-enough? n octal-digits)
+    (let ((limit (if (> octal-digits 10)
+                     #x7fffffff
+                     (expt 8 octal-digits))))
+      (< n limit))))
+ (else
+  (define (small-enough? n octal-digits)
+    (< n (expt 8 octal-digits)))))
+
 (define (ustar-number n num name)
   (unless (and (integer? num)
                (exact? num)
                (not (negative? num)))
     (fmt-error "~a is not a non-negative exact integer: ~a" name num))
-  (unless (< num (expt 8 (- n 1)))
-    (fmt-error "~a is too large (max ~a): ~a" name (expt 8 (- n 1)) num))
+  (unless (small-enough? num (- n 1))
+    (fmt-error "~a is too large: ~a" name num))
   (bytevector-pad (raw-string->bytevector (string-pad (number->string num 8)
                                                       (- n 1)
                                                       #\0))
@@ -533,7 +577,7 @@
           (case (ustar-header-type header)
             ((regular)
              (if (file-exists? file-name) (delete-file file-name))
-             (with-output-to-file file-name thunk #:binary #t)
+             (with-output-to-binary-file file-name thunk)
              (utime file-name mtime mtime)
              (chmod file-name (ustar-header-mode header)))
             ((directory)
@@ -573,10 +617,9 @@
       (call-with-port* (open-file file-name "wb")
         (cut write-ustar-port <> files
              #:group group #:mtime mtime #:numeric-owner? numeric-owner? #:owner owner #:sort-order sort-order #:verbosity verbosity)))
-    (lambda (key subr message args . rest)
+    (lambda args
       (false-if-exception (delete-file file-name))
-      (format (current-error-port) "ERROR: ~a\n"
-              (apply format #f message args))
+      (format (current-error-port) "ERROR: ~s\n" args)
       (exit 1))))
 
 (define* (read-ustar-port in files #:key (extract? #t) (strip 0) verbosity)
@@ -600,9 +643,8 @@
     (lambda _
       (call-with-port* (open-file file-name "rb")
         (cut read-ustar-port <> files #:extract? extract? #:strip strip #:verbosity verbosity)))
-    (lambda (key subr message args . rest)
-      (format (current-error-port) "ERROR: ~a\n"
-              (apply format #f message args))
+    (lambda args
+      (format (current-error-port) "ERROR: ~a\n" args)
       (exit 1))))
 
 (define* (list-ustar-archive file-name files #:key (strip 0) verbosity)
