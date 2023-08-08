@@ -1,6 +1,7 @@
 ;;; Gash-Utils
 ;;; Copyright © 2013 Daniel Hartwig <mandyke@gmail.com>
 ;;; Copyright © 2018 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
+;;; Copyright © 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -28,8 +29,6 @@
 (define-module (gash compress)
   #:use-module (gash compat)
   #:use-module (gash lzw)
-  #:use-module (ice-9 control)
-  #:use-module (ice-9 format)
   #:use-module (ice-9 match)
   #:use-module (rnrs bytevectors)
   #:use-module (rnrs io ports)
@@ -38,6 +37,14 @@
             compress-port
             uncompress-file
             uncompress-port))
+
+(cond-expand
+ (mes
+  (define (set-port-encoding! port encoding) *unspecified*)
+  (define system-error-handler error))
+ (else
+  (define (system-error-handler key subr msg args rest)
+    (apply error* 1 msg args))))
 
 (define *program-name* "compress (GASH)")
 
@@ -61,17 +68,13 @@
       ;; This is also handy to attempt processing every file, even
       ;; after an error has occured.  To do this, establish another
       ;; prompt at an interesting place inside 'main'.
-      (abort (lambda (k)
-               status)))))
+      (abort-to-prompt (default-prompt-tag) (lambda (k) status)))))
 
 (define (make-file-error-handler filename)
   (lambda args
     (error* 1 (_ "~a: ~a")
             filename
             (strerror (system-error-errno args)))))
-
-(define (system-error-handler key subr msg args rest)
-  (apply error* 1 msg args))
 
 (define (compression-ratio nbytes-in nbytes-out)
   (exact->inexact (/ (- nbytes-in nbytes-out) nbytes-in)))
@@ -82,17 +85,8 @@
 (define (compress-port in out bits verbose?)
   (set-port-encoding! in "ISO-8859-1")
   (set-port-encoding! out "ISO-8859-1")
-  #;
-  (begin
-    (write-lzw-header out bits)
-    (%lzw-compress (cute get-u8 in)
-                   (cute put-u16 out <>)
-                   eof-object?
-                   (expt 2 bits)))
-  (let* ((in-bv (get-bytevector-all in))
-         (out-bv (lzw-compress in-bv #:table-size (expt 2 bits))))
-    (write-lzw-header out bits)
-    (put-bytevector out out-bv)))
+  (write-lzw-header out bits)
+  (lzw-compress in out #:table-size (expt 2 bits)))
 
 (define (compress-file infile bits verbose?)
   (catch 'system-error
@@ -108,9 +102,7 @@
           ;; and modification times.
           (compress-port in out bits verbose?)
           (when verbose?
-            (format #; (current-error-port)
-                    (current-output-port)
-                    (_ "~a: compression: ~1,2h%\n") ; '~h' is localized '~f'.
+            (format #t (_ "~a: compression: ~a%~%")
                     infile
                     (* 100 (compression-ratio (port-position in)
                                               (port-position out)))))
@@ -131,14 +123,7 @@
   (let ((bits (read-lzw-header in)))
     (unless bits
       (error* 1 (_ "incorrect header")))
-    #;
-    (%lzw-uncompress (cute get-u16 in)
-                     (cute put-u8 out <>)
-                     eof-object?
-                     (expt 2 bits))
-    (let* ((in-bv (get-bytevector-all in))
-           (out-bv (lzw-uncompress in-bv #:table-size (expt 2 bits))))
-      (put-bytevector out out-bv))))
+    (lzw-uncompress in out #:table-size (expt 2 bits))))
 
 (define (uncompress-file infile verbose?)
   (catch 'system-error
@@ -152,9 +137,7 @@
               (out (open-file outfile "wb")))
           (uncompress-port in out verbose?)
           (when verbose?
-            (format #; (current-error-port)
-                    (current-output-port)
-                    (_ "~a: compression: ~1,2h%\n") ; '~h is localized '~f'.
+            (format #t (_ "~a: compression: ~a%~%")
                     infile
                     (* 100 (compression-ratio (port-position out)
                                               (port-position in)))))

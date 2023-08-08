@@ -1,5 +1,6 @@
 ;;; Gash-Utils
 ;;; Copyright © 2013 Daniel Hartwig <mandyke@gmail.com>
+;;; Copyright © 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -33,6 +34,17 @@
             lzw-uncompress
             %lzw-compress
             %lzw-uncompress))
+
+(cond-expand
+ (mes
+  (define (get-u8 port)
+    (let ((u8 (with-input-from-port port read-byte)))
+      ;; Create the end-of-file object when needed.
+      (if (< u8 0) (integer->char u8) u8)))
+  (define (put-u8 port u8)
+    (with-output-to-port port
+      (lambda () (write-byte u8)))))
+ (else))
 
 ;; This procedure adapted from an example in the Guile Reference
 ;; Manual.
@@ -124,28 +136,14 @@
                                                    previous-string)))
             (loop cs)))))))
 
-(define* (lzw-compress bv #:key (table-size 65536) dictionary)
-  (call-with-values
-      (lambda ()
-        (open-bytevector-output-port))
-    (lambda (output-port get-result)
-      (let ((dict (%lzw-compress (cute get-u8 (ensure-bv-input-port bv))
-                                 (cute put-u16 output-port <>)
-                                 eof-object?
-                                 table-size)))
-        (if dictionary
-            (values (get-result) dict)
-            (get-result))))))
+(define* (lzw-compress in out #:key (table-size 65536))
+  (%lzw-compress (cute get-u8 in)
+                 (cute put-u16 out <>)
+                 eof-object?
+                 table-size))
 
-(define* (lzw-uncompress bv #:key (table-size 65536) dictionary)
-  (call-with-values
-      (lambda ()
-        (open-bytevector-output-port))
-    (lambda (output-port get-result)
-      (let ((dict (%lzw-uncompress (cute get-u16 (open-bytevector-input-port bv))
-                                   (cute put-u8 output-port <>)
-                                   eof-object?
-                                   table-size)))
-        (if dictionary
-            (values (get-result) dict)
-            (get-result))))))
+(define* (lzw-uncompress in out #:key (table-size 65536))
+  (%lzw-uncompress (cute get-u16 in)
+                   (cute put-u8 out <>)
+                   eof-object?
+                   table-size))
