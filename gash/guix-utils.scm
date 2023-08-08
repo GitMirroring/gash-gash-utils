@@ -9,6 +9,7 @@
 ;;; Copyright © 2017 Mathieu Othacehe <m.othacehe@gmail.com>
 ;;; Copyright © 2018 Marius Bakke <mbakke@fastmail.com>
 ;;; Copyright © 2018 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
+;;; Copyright © 2023 Timothy Sample <samplet@ngyro.com>
 ;;;
 ;;; This file is part of Gash-Utils.
 ;;;
@@ -34,8 +35,6 @@
 (define-module (gash guix-utils)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-11)
-  #:use-module (ice-9 format)
-  #:autoload   (ice-9 popen)  (open-pipe*)
   #:use-module ((gash shell-utils) #:select (dump-port))
   #:use-module (ice-9 match)
   #:use-module (gash commands config)
@@ -45,6 +44,13 @@
             call-with-decompressed-port
             compressed-output-port
             call-with-compressed-output-port))
+
+(cond-expand
+ (mes (define (fileno port) port)
+      (define (file-port? port) (>= port 0))
+      (define primitive-_exit primitive-exit)
+      (define (strerror args) "Unknown system error"))
+ (else))
 
 
 ;;;
@@ -73,15 +79,18 @@ buffered data is lost."
                   (dup2 (fileno out) 1)
                   (catch 'system-error
                     (lambda ()
-                      (match command
-                        (((? string? name) . _)
-                         (apply execlp name command))
-                        (((? procedure? proc) . args)
-                         (apply proc args))))
+                      (cond
+                       ((string? (car command))
+                        (apply execlp (car command) command))
+                       ((procedure? (car command))
+                        (apply (car command) (cdr command)))
+                       (else
+                        (error "Cannot apply command"))))
                     (lambda args
                       (format (current-error-port)
-                              "filtered-port: failed to execute '~{~a ~}': ~a~%"
-                              command (strerror (system-error-errno args))))))
+                              "filtered-port: failed to execute '~a': ~a~%"
+                              (string-join command)
+                              (strerror (system-error-errno args))))))
                 (lambda ()
                   (primitive-_exit 1))))
              (child
@@ -163,15 +172,18 @@ data is lost."
             (dup2 (fileno output) 1)
             (catch 'system-error
               (lambda ()
-                (match command
-                  (((? string? name) . _)
-                   (apply execlp name command))
-                  (((? procedure? proc) . args)
-                   (apply proc args))))
+                (cond
+                 ((string? (car command))
+                  (apply execlp (car command) command))
+                 ((procedure? (car command))
+                  (apply (car command) (cdr command)))
+                 (else
+                  (error "Cannot apply command"))))
               (lambda args
                 (format (current-error-port)
-                        "filtered-output-port: failed to execute '~{~a ~}': ~a~%"
-                        command (strerror (system-error-errno args))))))
+                        "filtered-output-port: failed to execute '~a': ~a~%"
+                        (string-join command)
+                        (strerror (system-error-errno args))))))
           (lambda ()
             (primitive-_exit 1))))
        (child
