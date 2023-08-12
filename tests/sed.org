@@ -98,7 +98,7 @@
 * sed-case
 :script:
 #+begin_src sh
-  echo ooO | \sed s,o,O,i
+  echo OoO | \sed s,o,O,i
 #+end_src
 :stdout:
 #+begin_example
