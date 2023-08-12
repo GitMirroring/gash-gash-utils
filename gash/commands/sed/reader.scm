@@ -20,7 +20,6 @@
   #:use-module (gash-utils regex)
   #:use-module (ice-9 match)
   #:use-module (ice-9 rdelim)
-  #:use-module (rnrs io ports)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-26)
   #:export (read-sed
@@ -220,11 +219,11 @@ the first part of a command, which controls when a function a is run."
   "Read a sed command from PORT."
   (get-char-while char-set:whitespace+semi port)
   (match (lookahead-char port)
-    ((? eof-object?) (eof-object))
+    ((? eof-object?) the-eof-object)
     (#\}
      (get-char port)
      (if (> depth 0)
-         (eof-object)
+         the-eof-object
          (error "Unmatched close brace")))
     (_ (let* ((apred (read-address-predicate port))
               (function (read-function port #:depth depth)))
