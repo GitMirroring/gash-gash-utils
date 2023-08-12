@@ -17,6 +17,8 @@
 ;;; along with Gash-Utils.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (gash-utils regex)
+  #:use-module (gash compat)
+  #:use-module (gash compat textual-ports)
   #:use-module (ice-9 match)
   #:use-module (ice-9 rdelim)
   #:use-module (rnrs io ports)
