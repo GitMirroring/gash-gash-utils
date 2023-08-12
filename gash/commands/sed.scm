@@ -82,7 +82,7 @@
          (let ((r (cons (substring l o) r)))
            (string-concatenate-reverse r)))
         ((m . rest)
-         (let* ((refs (- (vector-length m) 2))
+         (let* ((refs (- (match:count m) 1))
                 (replace (interpolate-match string m))
                 (replace (cons* replace (substring l o (match:start m)) r)))
            (if global? (loop rest (match:end m) replace)
