@@ -21,11 +21,11 @@
 ;;; Code:
 
 (define-module (gash commands uniq)
-  #:use-module (ice-9 format)
   #:use-module (ice-9 getopt-long)
   #:use-module (ice-9 rdelim)
   #:use-module (gash commands config)
   #:use-module (gash shell-utils)
+  #:use-module (gash-utils printf)
   #:export (uniq))
 
 (define* (uniq-lines inport outport #:key count?)
@@ -35,7 +35,7 @@
         (cond ((equal? next line) (loop next (1+ count)))
               (else
                (when count?
-                 (format outport "~7@a " count))
+                 (fprintf outport "%7d " count))
                (display line outport)
                (newline outport)
                (loop next 1)))))))
