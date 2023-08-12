@@ -17,10 +17,13 @@
 ;;; along with Gash-Utils.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (gash commands sed reader)
+  #:use-module (gash compat)
+  #:use-module (gash compat textual-ports)
   #:use-module (gash-utils regex)
   #:use-module (ice-9 match)
   #:use-module (ice-9 rdelim)
   #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-14)
   #:use-module (srfi srfi-26)
   #:export (read-sed
             read-sed-all))
