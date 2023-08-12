@@ -32,6 +32,7 @@ Usage: ln [OPTION]... SOURCE... DEST
 
 Options:
   -f, --force     remove existing destination files
+  -s, --symbolic  create a symbolic link
   -h, --help      display this help and exit
   -v, --verbose   display name of each linked file
   -V, --version   display version information and exit
