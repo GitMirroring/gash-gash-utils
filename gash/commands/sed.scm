@@ -446,12 +446,18 @@ Usage: sed [OPTION]... [SCRIPT] [FILE]...
                         (any (lambda (file)
                                (call-with-input-file file
                                  (negate (cut edit-stream commands <>
+                                              (current-output-port)
                                               #:quiet? quiet?))))
                              files))
                        ((pair? files)
                         (call-with-port (file-concatenate files)
-                          (cut edit-stream commands <> #:quiet? quiet?)))
-                       (else (edit-stream commands #:quiet? quiet?))))))))))
+                          (cut edit-stream commands <>
+                               (current-output-port)
+                               #:quiet? quiet?)))
+                       (else (edit-stream commands
+                                          (current-input-port)
+                                          (current-output-port)
+                                          #:quiet? quiet?))))))))))
 
 (define main sed)
 
