@@ -106,7 +106,10 @@
       (lambda (in)
         (call-with-output-file dest
           (lambda (out)
-            (dump-port in out)))))))
+            (dump-port in out))))))
+  (define %utime utime)
+  (define (utime filename mtime atime mtimensec atimensec)
+    (%utime filename mtime atime)))
  (else))
 
 
